@@ -10,11 +10,13 @@ Tidak butuh API key, tidak butuh layanan TTS, tidak butuh server: artikel masuk 
 
 ![Pratinjau lima scene](docs/preview.png)
 
+▶ [Tonton contoh hasil render 45 detik (MP4, 1280×720, 1 MB)](docs/demo.mp4) — artikel `data/sample-1.json`.
+
 ## Isi video
 
 | Scene | Durasi | Frame | Isi |
 | --- | --- | --- | --- |
-| 1 | 6 dtk | 0–179 | Kicker, judul, tanggal, byline |
+| 1 | 6 dtk | 0–179 | Kicker, judul, garis aksen, ringkasan |
 | 2 | 12 dtk | 180–539 | Satu sampai tiga poin kunci |
 | 3 | 10 dtk | 540–839 | Kutipan narasumber |
 | 4 | 8 dtk | 840–1079 | Foto artikel dan caption |
@@ -52,7 +54,7 @@ Satu artikel = satu file. Skema lengkap ada di `src/article.ts` dan divalidasi d
 | `id` | string | Identitas artikel dan nama file saat `--all` |
 | `kicker` | string | Label kategori, tampil sebagai chip di Scene 1 |
 | `title` | string | Judul utama, ukuran menyesuaikan panjang |
-| `summary` | string | Ringkasan, dipakai bila kutipan atau foto tidak ada |
+| `summary` | string | Ringkasan: tampil sebagai paragraf pembuka di Scene 1, dan menggantikan kutipan/foto bila kosong |
 | `bullets` | string[] | 1–3 poin kunci untuk Scene 2 |
 | `quote` | object \| null | `{ text, speaker, role }` untuk Scene 3 |
 | `image` | string \| null | Path relatif di `public/`, misal `images/foto.jpg` |
