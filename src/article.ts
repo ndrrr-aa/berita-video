@@ -18,8 +18,8 @@ export const articleSchema = z.object({
   caption: z.string().nullable(),
   source: z.object({ name: z.string(), url: z.string() }),
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  audio: z.string().nullable().optional(),
-  narration: z.array(z.string()).length(5).nullable().optional(),
+  audio: z.string().nullable().default(null),
+  narration: z.array(z.string()).length(5).nullable().default(null),
 });
 
 export type Article = z.infer<typeof articleSchema>;

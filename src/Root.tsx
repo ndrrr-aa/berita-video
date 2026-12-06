@@ -8,7 +8,7 @@ export const RemotionRoot: React.FC = () => {
       id="BeritaVideo"
       component={Video}
       schema={articleSchema}
-      defaultProps={defaultProps}
+      defaultProps={{ ...defaultProps, narration: null }}
       durationInFrames={1350}
       fps={30}
       width={1920}

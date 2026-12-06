@@ -11,8 +11,11 @@ import { Scene5Outro } from "./scenes/Scene5Outro";
 export const Video: React.FC<Article> = (article) => (
   <Paper>
     <AbsoluteFill>
-      {/* musik latar sepanjang video */}
-      <Audio src={staticFile("audio/bed.wav")} volume={0.22} />
+      {/* musik latar; lebih menonjol saat tidak ada narasi */}
+      <Audio
+        src={staticFile("audio/bed.wav")}
+        volume={article.narration ? 0.22 : 0.8}
+      />
 
       {/* whoosh di setiap potongan scene */}
       {[180, 540, 840, 1080].map((cut) => (

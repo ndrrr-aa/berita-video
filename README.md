@@ -100,7 +100,7 @@ Semua audio ada di dalam repo, jadi render tidak memanggil layanan luar:
 
 | File | Fungsi |
 | --- | --- |
-| `public/audio/bed.wav` | musik latar 45 detik, volume 0.22 |
+| `public/audio/bed.wav` | musik latar 45 detik; volume 0.22 bila ada narasi, 0.8 bila tanpa narasi |
 | `public/audio/whoosh.wav` | transisi di frame 180, 540, 840, 1080 |
 | `public/audio/stamp.wav` | aksen saat judul dan kutipan masuk |
 | `public/audio/tick.wav` | klik halus pada tiap poin kunci |
