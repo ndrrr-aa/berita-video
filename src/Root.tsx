@@ -1,9 +1,18 @@
-import { MyComposition } from "./Composition";
+import { Composition } from "remotion";
+import { defaultProps, articleSchema, type Article } from "./article";
+import { Video } from "./Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <>
-      <MyComposition />
-    </>
+    <Composition<typeof articleSchema, Article>
+      id="BeritaVideo"
+      component={Video}
+      schema={articleSchema}
+      defaultProps={defaultProps}
+      durationInFrames={1350}
+      fps={30}
+      width={1920}
+      height={1080}
+    />
   );
 };
