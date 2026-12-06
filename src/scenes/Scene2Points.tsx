@@ -1,105 +1,130 @@
-import { interpolate, useCurrentFrame } from "remotion";
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { Article } from "../article";
 import { colors, fonts } from "../theme";
-import { Rule } from "../components/Rule";
 import { SceneFooter } from "../components/SceneFooter";
+import { clamp01, rise, springAt } from "../components/anim";
 
 export const Scene2Points: React.FC<{ article: Article }> = ({ article }) => {
   const frame = useCurrentFrame();
-  const jumlah = article.bullets.length;
-  const tinggiBaris = jumlah === 3 ? 200 : jumlah === 2 ? 250 : undefined;
+  const { fps } = useVideoConfig();
+
+  const label = springAt(frame, fps, 0, { damping: 18, mass: 0.7 });
+  const blink = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(frame / 7));
+  const drift = interpolate(frame, [0, 360], [0, -70], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 96,
-          top: 140,
-          width: 1728,
-          display: "flex",
-          justifyContent: "space-between",
-          fontFamily: fonts.mono,
-          fontSize: 20,
-          color: colors.muted,
-          letterSpacing: "0.12em",
-        }}
-      >
-        <span>POIN KUNCI</span>
+    <>
+      {/* garis-garis latar yang bergerak pelan memberi kedalaman */}
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 150 + i * 300 + drift,
+              top: 0,
+              bottom: 0,
+              width: 1,
+              backgroundColor: colors.ink,
+              opacity: 0.05,
+            }}
+          />
+        ))}
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 96,
-          top: 300,
-          width: 1728,
-          height: 580,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: jumlah === 1 ? "center" : "flex-start",
-        }}
-      >
-        {article.bullets.map((bullet, i) => {
-          const start = 8 + i * 70;
-          const progress = interpolate(frame, [start, start + 34], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
-          const line = interpolate(frame, [start + 30, start + 60], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
 
-          return (
-            <div key={bullet} style={{ height: tinggiBaris }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 32,
-                  opacity: progress,
-                  transform: `translateX(${(1 - progress) * -36}px)`,
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: fonts.display,
-                    fontSize: 128,
-                    color: colors.accent,
-                    lineHeight: 0.8,
-                    transform: `scale(${0.9 + progress * 0.1})`,
-                  }}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <div
-                  style={{
-                    paddingTop: 12,
-                    width: 1150,
-                    fontFamily: fonts.sans,
-                    fontSize: 44,
-                    fontWeight: 600,
-                    lineHeight: 1.28,
-                  }}
-                >
-                  {bullet}
+      <div style={{ position: "absolute", inset: 96 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            ...rise(label, 12),
+          }}
+        >
+          <div
+            style={{
+              width: 14,
+              height: 14,
+              backgroundColor: colors.accent,
+              opacity: blink,
+            }}
+          />
+          <div
+            style={{
+              fontFamily: fonts.mono,
+              fontSize: 20,
+              letterSpacing: "0.18em",
+              color: colors.inkSoft,
+            }}
+          >
+            POIN KUNCI
+          </div>
+        </div>
+
+        <div style={{ marginTop: 54 }}>
+          {article.bullets.map((bullet, index) => {
+            const start = 12 + index * 78;
+            const enter = springAt(frame, fps, start, {
+              damping: 16,
+              mass: 0.62,
+              stiffness: 120,
+            });
+            const line = interpolate(frame, [start + 8, start + 40], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            });
+            const p = clamp01(enter);
+
+            return (
+              <div key={`${bullet}-${index}`} style={{ paddingTop: index === 0 ? 0 : 46 }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 52 }}>
                   <div
                     style={{
-                      marginTop: 28,
-                      transform: `scaleX(${line})`,
-                      transformOrigin: "left",
-                      width: 1020,
+                      fontFamily: fonts.display,
+                      fontSize: 152,
+                      lineHeight: 0.78,
+                      color: colors.accent,
+                      opacity: p,
+                      transform: `translateY(${(1 - p) * 34}px)`,
+                      minWidth: 170,
                     }}
                   >
-                    <Rule width={1020} height={3} color={colors.paperDeep} />
+                    {String(index + 1).padStart(2, "0")}
+                  </div>
+                  <div
+                    style={{
+                      flex: 1,
+                      fontFamily: fonts.sans,
+                      fontSize: 44,
+                      fontWeight: 500,
+                      lineHeight: 1.34,
+                      color: colors.ink,
+                      opacity: p,
+                      transform: `translateY(${(1 - p) * 26}px)`,
+                    }}
+                  >
+                    {bullet}
                   </div>
                 </div>
+                <div
+                  style={{
+                    marginTop: 34,
+                    height: 2,
+                    width: `${line * 100}%`,
+                    backgroundColor: colors.ink,
+                    opacity: 0.22,
+                  }}
+                />
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
+
       <SceneFooter source={article.source.name} index="02 / 04" frame={frame} />
-    </div>
+    </>
   );
 };

@@ -1,14 +1,16 @@
-import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Article } from "../article";
 import { colors, fonts } from "../theme";
 import { SceneFooter } from "../components/SceneFooter";
+import { clamp01, rise, springAt } from "../components/anim";
 
 export const Scene4Media: React.FC<{ article: Article }> = ({ article }) => {
   const frame = useCurrentFrame();
-  const reveal = interpolate(frame, [0, 24], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const { fps } = useVideoConfig();
+
+  const reveal = springAt(frame, fps, 0, { damping: 20, mass: 0.9, stiffness: 80 });
+  const side = springAt(frame, fps, 26, { damping: 17, mass: 0.7 });
+  const p = clamp01(reveal);
 
   if (!article.image) {
     return (
@@ -25,6 +27,7 @@ export const Scene4Media: React.FC<{ article: Article }> = ({ article }) => {
             alignItems: "center",
             padding: 72,
             border: `2px solid ${colors.ink}`,
+            ...rise(p, 22),
           }}
         >
           <div
@@ -58,8 +61,8 @@ export const Scene4Media: React.FC<{ article: Article }> = ({ article }) => {
             height: 760,
             overflow: "hidden",
             border: `2px solid ${colors.ink}`,
-            clipPath: `inset(${(1 - reveal) * 100}% 0 0 0)`,
-            opacity: reveal,
+            clipPath: `inset(${(1 - p) * 100}% 0 0 0)`,
+            boxShadow: `24px 24px 0 ${colors.paperDeep}`,
           }}
         >
           <Img
@@ -68,17 +71,18 @@ export const Scene4Media: React.FC<{ article: Article }> = ({ article }) => {
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              transform: `scale(${interpolate(frame, [0, 240], [1.06, 1.14], {
+              transform: `scale(${interpolate(frame, [0, 240], [1.05, 1.16], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
-              })}) translateY(${interpolate(frame, [0, 240], [-12, 12], {
+              })}) translateY(${interpolate(frame, [0, 240], [-10, 14], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               })}px)`,
             }}
           />
         </div>
-        <div style={{ position: "absolute", left: 1290, top: 150, width: 530 }}>
+
+        <div style={{ position: "absolute", left: 1290, top: 150, width: 530, ...rise(side, 20) }}>
           <div
             style={{
               fontFamily: fonts.mono,
@@ -105,6 +109,7 @@ export const Scene4Media: React.FC<{ article: Article }> = ({ article }) => {
           </div>
         </div>
       </div>
+
       <SceneFooter source={article.source.name} index="04 / 04" frame={frame} />
     </>
   );
