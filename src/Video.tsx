@@ -41,22 +41,17 @@ export const Video: React.FC<Article> = (article) => (
         <Audio src={staticFile("audio/riser.wav")} volume={0.3} />
       </Sequence>
 
-      {/* narasi per scene, ditempel di awal scene agar tetap sinkron */}
-      <Sequence from={12} durationInFrames={140} layout="none">
-        <Audio src={staticFile("audio/vo/s1.mp3")} volume={1} />
-      </Sequence>
-      <Sequence from={186} durationInFrames={260} layout="none">
-        <Audio src={staticFile("audio/vo/s2.mp3")} volume={1} />
-      </Sequence>
-      <Sequence from={546} durationInFrames={250} layout="none">
-        <Audio src={staticFile("audio/vo/s3.mp3")} volume={1} />
-      </Sequence>
-      <Sequence from={846} durationInFrames={150} layout="none">
-        <Audio src={staticFile("audio/vo/s4.mp3")} volume={1} />
-      </Sequence>
-      <Sequence from={1092} durationInFrames={120} layout="none">
-        <Audio src={staticFile("audio/vo/s5.mp3")} volume={1} />
-      </Sequence>
+      {/* narasi per scene, hanya bila artikel menyediakan lima berkasnya */}
+      {(article.narration ?? []).map((src, index) => (
+        <Sequence
+          key={src}
+          from={[12, 186, 546, 846, 1092][index]}
+          durationInFrames={[140, 260, 250, 150, 120][index]}
+          layout="none"
+        >
+          <Audio src={staticFile(src)} volume={1} />
+        </Sequence>
+      ))}
 
       {article.audio ? <Audio src={staticFile(article.audio)} volume={0.9} /> : null}
       <Sequence durationInFrames={180}>

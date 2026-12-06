@@ -19,6 +19,7 @@ export const articleSchema = z.object({
   source: z.object({ name: z.string(), url: z.string() }),
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   audio: z.string().nullable().optional(),
+  narration: z.array(z.string()).length(5).nullable().optional(),
 });
 
 export type Article = z.infer<typeof articleSchema>;

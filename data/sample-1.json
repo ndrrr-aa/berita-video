@@ -19,5 +19,12 @@
     "name": "Redaksi UJUR Polnes",
     "url": "ujurpolnes.com"
   },
-  "publishedAt": "2026-12-03"
+  "publishedAt": "2026-12-03",
+  "narration": [
+    "audio/vo/s1.mp3",
+    "audio/vo/s2.mp3",
+    "audio/vo/s3.mp3",
+    "audio/vo/s4.mp3",
+    "audio/vo/s5.mp3"
+  ]
 }

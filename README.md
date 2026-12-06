@@ -61,7 +61,8 @@ Satu artikel = satu file. Skema lengkap ada di `src/article.ts` dan divalidasi d
 | `caption` | string \| null | Keterangan foto dan kredit |
 | `source` | object | `{ name, url }`, tampil di footer dan Scene 5 |
 | `publishedAt` | string | `YYYY-MM-DD`, ditampilkan sebagai `3 DESEMBER 2026` |
-| `audio` | string \| null | Narasi opsional di `public/`, diputar sepanjang video |
+| `audio` | string \| null | Satu berkas audio di `public/`, diputar sepanjang video |
+| `narration` | string[5] \| null | Lima berkas narasi per scene, masing-masing mulai di awal scene-nya |
 
 Scene 3 memakai kutipan bila ada; kalau `quote` kosong, panel menampilkan `summary`. Scene 4 memakai foto bila ada; kalau `image` kosong, panel menampilkan ringkasan bertipe teks. Dua contoh di `data/` sengaja berbeda: `sample-1.json` punya foto dan kutipan, `sample-2.json` tidak punya foto.
 
