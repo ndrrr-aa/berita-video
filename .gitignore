@@ -2,6 +2,9 @@ node_modules
 dist
 .DS_Store
 .env
+.env.*
 
-# Ignore the output video from Git but not videos you import into src/.
+# Hasil render tidak perlu masuk repo; contoh video ada di docs/.
 out
+.remotion
+*.log

@@ -1,18 +1,48 @@
 {
   "name": "berita-video",
   "version": "1.0.0",
-  "description": "My Remotion video",
-  "repository": {},
-  "license": "UNLICENSED",
+  "description": "Ubah satu artikel berita JSON menjadi video editorial 45 detik dengan Remotion.",
+  "keywords": [
+    "remotion",
+    "video",
+    "berita",
+    "news",
+    "template",
+    "indonesia"
+  ],
+  "homepage": "https://github.com/ndrrr-aa/berita-video#readme",
+  "bugs": {
+    "url": "https://github.com/ndrrr-aa/berita-video/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ndrrr-aa/berita-video.git"
+  },
+  "license": "MIT",
+  "author": "ndrrr-aa",
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "render": "tsx scripts/render.ts",
+    "fetch": "tsx scripts/fetch-rss.ts",
+    "lint": "eslint src scripts && tsc --noEmit"
+  },
   "dependencies": {
+    "@remotion/bundler": "4.0.548",
     "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.548",
+    "rss-parser": "^3.13.0",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.548",
@@ -21,12 +51,6 @@
     "eslint": "10.15.0",
     "prettier": "3.8.1",
     "typescript": "5.9.3"
-  },
-  "scripts": {
-    "dev": "remotion studio",
-    "build": "remotion bundle",
-    "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
   },
   "allowScripts": {
     "esbuild": false
