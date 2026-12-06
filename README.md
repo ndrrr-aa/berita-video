@@ -1,54 +1,101 @@
-# Remotion video
+# berita-video
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Template [Remotion](https://remotion.dev) untuk mengubah **satu artikel berita** menjadi video editorial 1920×1080, 30 fps, 45 detik. Cocok untuk redaksi kecil yang ingin menerbitkan berita dalam format video pendek tanpa membuka After Effects.
 
-Welcome to your Remotion project!
+Tidak butuh API key, tidak butuh layanan TTS, tidak butuh server: artikel masuk sebagai JSON, video keluar sebagai MP4.
 
-## Commands
+[![CI](https://github.com/ndrrr-aa/berita-video/actions/workflows/ci.yml/badge.svg)](https://github.com/ndrrr-aa/berita-video/actions/workflows/ci.yml)
+![Remotion](https://img.shields.io/badge/Remotion-4.0.548-0B84FF)
+![License](https://img.shields.io/badge/license-MIT-black)
 
-**Install Dependencies**
+![Pratinjau lima scene](docs/preview.png)
 
-```console
-npm i --loglevel=error
+## Isi video
+
+| Scene | Durasi | Frame | Isi |
+| --- | --- | --- | --- |
+| 1 | 6 dtk | 0–179 | Kicker, judul, tanggal, byline |
+| 2 | 12 dtk | 180–539 | Satu sampai tiga poin kunci |
+| 3 | 10 dtk | 540–839 | Kutipan narasumber |
+| 4 | 8 dtk | 840–1079 | Foto artikel dan caption |
+| 5 | 9 dtk | 1080–1349 | Sumber, ajakan baca, pita penutup |
+
+Perpindahan antar-scene memakai *hard cut* supaya terasa seperti kartu berita, bukan slide presentasi. Semua gerak dihitung dari `useCurrentFrame()`, jadi hasil di Studio dan hasil render CLI selalu identik.
+
+## Mulai cepat
+
+```bash
+npm install
+npm run dev                       # buka Remotion Studio
+npm run render -- --article data/sample-1.json --out out/sample-1.mp4
 ```
 
-**Start Preview**
+Render seluruh artikel di `data/`:
 
-```console
-npm run dev
+```bash
+npm run render -- --all --out out/
 ```
 
-**Render video**
+Ambil artikel dari RSS lalu render:
 
-```console
-npx remotion render
+```bash
+npm run fetch -- --url https://contoh.com/feed --limit 3 --dir data/fetched
+npm run render -- --article data/fetched/judul-artikel.json --out out/judul-artikel.mp4
 ```
 
-**Upgrade Remotion**
+## Format JSON
 
-```console
-npx remotion upgrade
+Satu artikel = satu file. Skema lengkap ada di `src/article.ts` dan divalidasi dengan Zod sebelum render, jadi field yang salah langsung gagal dengan pesan jelas.
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `id` | string | Identitas artikel dan nama file saat `--all` |
+| `kicker` | string | Label kategori, tampil sebagai chip di Scene 1 |
+| `title` | string | Judul utama, ukuran menyesuaikan panjang |
+| `summary` | string | Ringkasan, dipakai bila kutipan atau foto tidak ada |
+| `bullets` | string[] | 1–3 poin kunci untuk Scene 2 |
+| `quote` | object \| null | `{ text, speaker, role }` untuk Scene 3 |
+| `image` | string \| null | Path relatif di `public/`, misal `images/foto.jpg` |
+| `caption` | string \| null | Keterangan foto dan kredit |
+| `source` | object | `{ name, url }`, tampil di footer dan Scene 5 |
+| `publishedAt` | string | `YYYY-MM-DD`, ditampilkan sebagai `3 DESEMBER 2026` |
+| `audio` | string \| null | Narasi opsional di `public/`, diputar sepanjang video |
+
+Scene 3 memakai kutipan bila ada; kalau `quote` kosong, panel menampilkan `summary`. Scene 4 memakai foto bila ada; kalau `image` kosong, panel menampilkan ringkasan bertipe teks. Dua contoh di `data/` sengaja berbeda: `sample-1.json` punya foto dan kutipan, `sample-2.json` tidak punya foto.
+
+## Menyesuaikan
+
+- **Durasi dan urutan scene** — `src/Video.tsx`. Setiap `<Sequence>` punya `from` dan `durationInFrames`; total harus tetap 1350 frame (45 dtk) bila ingin durasi akhir sama.
+- **Warna dan font** — `src/theme.ts` (`paper`, `paperDeep`, `ink`, `inkSoft`, `muted`, `accent`) serta pemetaan `InstrumentSerif`, `Inter`, dan `JetBrainsMono`. Semua font dimuat dari `@remotion/google-fonts`, tidak ada file font yang perlu diunduh.
+- **Teks antarmuka** — label seperti `BACA SELENGKAPNYA` ada di `src/scenes/Scene5Outro.tsx`; label footer ada di `src/components/SceneFooter.tsx`.
+
+## Struktur proyek
+
+```
+src/
+  index.ts            registerRoot
+  Root.tsx            komposisi "BeritaVideo"
+  article.ts          skema Zod, tipe, defaultProps, formatTanggal()
+  theme.ts            palet, ukuran, font
+  Video.tsx           lima Sequence
+  scenes/             Scene1Headline … Scene5Outro
+  components/         Paper, Masthead, KickerChip, WordReveal, Rule, SceneFooter
+scripts/
+  render.ts           render satu atau semua artikel
+  fetch-rss.ts        ubah feed RSS menjadi JSON artikel
+data/                 contoh artikel
+public/images/        gambar artikel
+docs/                 pratinjau untuk README
 ```
 
-## Docs
+## Kebutuhan
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+- Node.js 20.19+, 22.13+, atau 24+
+- Tidak perlu Chromium terpisah; Remotion mengunduhnya sendiri saat render pertama
+- Tidak perlu `ffmpeg` di PATH untuk render MP4
 
-## Help
+## Lisensi dan kredit
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+Kode dilisensikan MIT — lihat [LICENSE](LICENSE).
 
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Foto contoh di `public/images/demo-1.jpg` berasal dari [Wikimedia Commons: Plastic Waste 00998](https://commons.wikimedia.org/wiki/File:Plastic_Waste_00998.jpg), lisensi CC BY-SA 4.0. Kredit tercantum di `caption` artikel contoh. Ganti dengan foto redaksi Anda sebelum dipakai komersial.
